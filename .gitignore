@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual Environment
+venv/
+.env
+
+# VS Code
+.vscode/
+
+# Database
+database/tracking.db
+
+# Outputs
+outputs/
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
