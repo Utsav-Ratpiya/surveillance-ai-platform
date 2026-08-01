@@ -1,6 +1,24 @@
-# 🎥 Intelligent Surveillance Analytics Platform
+# 🎥 Intelligent Surveillance Analytics Platform 
+## Real-time Object Tracking – Use OpenCV to track an object in a live video feed.
 
 An AI-powered **real-time surveillance analytics system** developed using **Python, OpenCV, YOLOv8, and ByteTrack**. This project is being developed as part of an Artificial Intelligence internship to demonstrate practical applications of Computer Vision in surveillance and smart monitoring systems.
+
+# 📸 Demo & Screenshots
+
+### 🖼️ Real-Time Detection Gallery
+Below are screenshots demonstrating the high-accuracy tracking system in action:
+
+| Person Detection | Bottle Detection | Cell Phone Detection |
+| :---: | :---: | :---: |
+| ![Person](outputs/person.png) | ![Bottle](outputs/bottle.png) | ![Cell Phone](outputs/cell%20phone.png) |
+
+| Chair Tracking | Remote Control Tracking | Multiple Object Tracking |
+| :---: | :---: | :---: |
+| ![Chair](outputs/chair.png) | ![Remote Control](outputs/remote.png) | ![Multiple Objects](outputs/multiple%20object.png) |
+
+### 🎥 Processed Video Output
+The system automatically compiles and saves fully annotated tracking records:
+* **Output Video**: [outputs/tracked_output.mp4](outputs/tracked_output.mp4)
 
 ---
 
@@ -100,22 +118,7 @@ Run the dashboard to visualize tracking analytics:
 streamlit run dashboard/streamlit_app.py
 ```
 
-# 📸 Demo & Screenshots
 
-### 🖼️ Real-Time Detection Gallery
-Below are screenshots demonstrating the high-accuracy tracking system in action:
-
-| Person Detection | Bottle Detection | Cell Phone Detection |
-| :---: | :---: | :---: |
-| ![Person](outputs/person.png) | ![Bottle](outputs/bottle.png) | ![Cell Phone](outputs/cell%20phone.png) |
-
-| Chair Tracking | Remote Control Tracking | Multiple Object Tracking |
-| :---: | :---: | :---: |
-| ![Chair](outputs/chair.png) | ![Remote Control](outputs/remote.png) | ![Multiple Objects](outputs/multiple%20object.png) |
-
-### 🎥 Processed Video Output
-The system automatically compiles and saves fully annotated tracking records:
-* **Output Video**: [outputs/tracked_output.mp4](outputs/tracked_output.mp4)
 
 # 📈 Current Development Status
 
