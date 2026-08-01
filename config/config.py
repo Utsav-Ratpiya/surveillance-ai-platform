@@ -12,8 +12,8 @@ MODEL_PATH = os.path.join(BASE_DIR, "models", "yolov8n.pt")
 # Video Source (0 for webcam, or path to video file)
 VIDEO_SOURCE = 0
 
-# Confidence Threshold (Adjusted to 0.55 for YOLOv8 Nano CPU speed/accuracy balance)
-CONFIDENCE_THRESHOLD = 0.55
+# Confidence Threshold (Lowered to 0.35 to reliably detect chairs, laptops, and persons on CPU)
+CONFIDENCE_THRESHOLD = 0.35
 
 # Outputs
 OUTPUT_VIDEO = os.path.join(BASE_DIR, "outputs", "tracked_output.mp4")

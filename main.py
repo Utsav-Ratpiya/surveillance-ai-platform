@@ -142,8 +142,8 @@ while True:
     except cv2.error:
         pass
 
-    # Quit on 'q'
-    if cv2.waitKey(1) & 0xFF == ord("q"):
+    # Quit on 'q' (waitKey(10) caps maximum FPS at 100 to ensure smooth, natural video display)
+    if cv2.waitKey(10) & 0xFF == ord("q"):
         logger.info("Application manual exit triggered.")
         break
 

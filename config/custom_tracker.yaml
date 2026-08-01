@@ -1,0 +1,7 @@
+# config/custom_tracker.yaml
+tracker_type: bytetrack     # Tracker type
+track_high_thresh: 0.35     # Threshold for the first association step
+track_low_thresh: 0.1       # Threshold for the second association step (recovery of occluded objects)
+new_track_thresh: 0.4       # Threshold for initiating a new track
+track_buffer: 150           # Remember lost tracks for 150 frames (5 seconds at 30 FPS) to preserve IDs
+match_thresh: 0.8           # Threshold for matching track bounding boxes

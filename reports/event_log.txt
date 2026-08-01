@@ -45,3 +45,35 @@
 [2026-08-01 13:18:17] [INFO] New object detected - ID: 4, Class: cell phone
 [2026-08-01 13:18:58] [INFO] Application manual exit triggered.
 [2026-08-01 13:18:58] [INFO] Surveillance components shut down successfully.
+[2026-08-01 13:21:46] [INFO] Initializing Surveillance AI Platform...
+[2026-08-01 13:21:46] [INFO] Loaded YOLOv8 model from: C:\Users\Utsav\OneDrive\Desktop\Projects\surveillance-ai-platform\models\yolov8n.pt
+[2026-08-01 13:21:46] [INFO] Database path set to: C:\Users\Utsav\OneDrive\Desktop\Projects\surveillance-ai-platform\database\tracking.db
+[2026-08-01 13:21:46] [INFO] Saving tracked output video to: C:\Users\Utsav\OneDrive\Desktop\Projects\surveillance-ai-platform\outputs\tracked_output.mp4
+[2026-08-01 13:21:55] [INFO] New object detected - ID: 1, Class: person
+[2026-08-01 13:21:59] [INFO] New object detected - ID: 3, Class: remote
+[2026-08-01 13:22:01] [INFO] New object detected - ID: 6, Class: remote
+[2026-08-01 13:22:02] [INFO] New object detected - ID: 8, Class: refrigerator
+[2026-08-01 13:22:09] [INFO] New object detected - ID: 10, Class: cell phone
+[2026-08-01 13:22:11] [INFO] New object detected - ID: 11, Class: remote
+[2026-08-01 13:22:12] [INFO] New object detected - ID: 12, Class: cell phone
+[2026-08-01 13:22:13] [INFO] New object detected - ID: 13, Class: remote
+[2026-08-01 13:22:21] [INFO] New object detected - ID: 16, Class: person
+[2026-08-01 13:22:40] [INFO] Application manual exit triggered.
+[2026-08-01 13:22:40] [INFO] Surveillance components shut down successfully.
+[2026-08-01 13:23:49] [INFO] Initializing Surveillance AI Platform...
+[2026-08-01 13:23:49] [INFO] Loaded YOLOv8 model from: C:\Users\Utsav\OneDrive\Desktop\Projects\surveillance-ai-platform\models\yolov8n.pt
+[2026-08-01 13:23:49] [INFO] Database path set to: C:\Users\Utsav\OneDrive\Desktop\Projects\surveillance-ai-platform\database\tracking.db
+[2026-08-01 13:23:49] [INFO] Saving tracked output video to: C:\Users\Utsav\OneDrive\Desktop\Projects\surveillance-ai-platform\outputs\tracked_output.mp4
+[2026-08-01 13:23:50] [INFO] New object detected - ID: 1, Class: person
+[2026-08-01 13:23:58] [INFO] New object detected - ID: 2, Class: person
+[2026-08-01 13:24:00] [INFO] New object detected - ID: 4, Class: bottle
+[2026-08-01 13:24:00] [INFO] New object detected - ID: 5, Class: person
+[2026-08-01 13:24:02] [INFO] New object detected - ID: 6, Class: person
+[2026-08-01 13:24:02] [INFO] New object detected - ID: 7, Class: bottle
+[2026-08-01 13:24:06] [INFO] New object detected - ID: 10, Class: cell phone
+[2026-08-01 13:24:10] [INFO] New object detected - ID: 12, Class: remote
+[2026-08-01 13:24:13] [INFO] New object detected - ID: 13, Class: person
+[2026-08-01 13:24:14] [INFO] New object detected - ID: 14, Class: bottle
+[2026-08-01 13:24:16] [INFO] New object detected - ID: 15, Class: person
+[2026-08-01 13:24:20] [INFO] Application manual exit triggered.
+[2026-08-01 13:24:21] [INFO] Surveillance components shut down successfully.
