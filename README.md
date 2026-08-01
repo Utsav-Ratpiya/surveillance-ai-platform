@@ -100,14 +100,22 @@ Run the dashboard to visualize tracking analytics:
 streamlit run dashboard/streamlit_app.py
 ```
 
----
+# 📸 Demo & Screenshots
 
-# 📸 Demo
+### 🖼️ Real-Time Detection Gallery
+Below are screenshots demonstrating the high-accuracy tracking system in action:
 
-## Live Detection
-* Telemetry HUD tracks all targets, displaying class names, bounding boxes, unique tracker IDs, and live video FPS.
+| Person Detection | Bottle Detection | Cell Phone Detection |
+| :---: | :---: | :---: |
+| ![Person](outputs/person.png) | ![Bottle](outputs/bottle.png) | ![Cell Phone](outputs/cell%20phone.png) |
 
----
+| Chair Tracking | Remote Control Tracking | Multiple Object Tracking |
+| :---: | :---: | :---: |
+| ![Chair](outputs/chair.png) | ![Remote Control](outputs/remote.png) | ![Multiple Objects](outputs/multiple%20object.png) |
+
+### 🎥 Processed Video Output
+The system automatically compiles and saves fully annotated tracking records:
+* **Output Video**: [outputs/tracked_output.mp4](outputs/tracked_output.mp4)
 
 # 📈 Current Development Status
 
