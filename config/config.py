@@ -12,11 +12,11 @@ MODEL_PATH = os.path.join(BASE_DIR, "models", "yolov8m.pt")
 # Video Source (0 for webcam, or path to video file)
 VIDEO_SOURCE = 0
 
-# Confidence Threshold (Balanced at 0.50 for the Medium model accuracy)
-CONFIDENCE_THRESHOLD = 0.50
+# Confidence Threshold (Lowered to 0.35 to detect background and partially occluded objects like chairs/backpacks)
+CONFIDENCE_THRESHOLD = 0.35
 
-# Classes of Interest (includes all COCO classes except train [6] and remote [65] to prevent misclassification)
-CLASSES_OF_INTEREST = [i for i in range(80) if i not in [6, 65]]
+# Classes of Interest (includes all COCO classes except train [6])
+CLASSES_OF_INTEREST = [i for i in range(80) if i not in [6]]
 
 # Outputs
 OUTPUT_VIDEO = os.path.join(BASE_DIR, "outputs", "tracked_output.mp4")
