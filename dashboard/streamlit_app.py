@@ -62,6 +62,21 @@ def load_data():
         try:
             import psycopg2
             conn = psycopg2.connect(db_url)
+            
+            # Auto-create the table in the cloud if it does not exist yet to prevent query errors
+            cursor = conn.cursor()
+            cursor.execute("""
+            CREATE TABLE IF NOT EXISTS tracking_logs(
+                id SERIAL PRIMARY KEY,
+                timestamp VARCHAR(50) NOT NULL,
+                object_id INTEGER NOT NULL,
+                object_class VARCHAR(50) NOT NULL,
+                is_intrusion INTEGER DEFAULT 0
+            )
+            """)
+            conn.commit()
+            cursor.close()
+            
             query = "SELECT * FROM tracking_logs ORDER BY id DESC"
             df = pd.read_sql_query(query, conn)
             conn.close()
