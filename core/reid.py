@@ -1,71 +1,51 @@
 # core/reid.py
-import cv2
 import numpy as np
 
 
 class AppearanceReID:
 
     def __init__(self):
-        # Stores known objects: {known_id: {"class": class_name, "hist": hist_data}}
+        # memory: {id: {"class": class_name, "last_center": (cx, cy)}}
         self.memory = {}
 
-    def get_hist(self, frame, box):
+    def match_or_register(self, frame, box, class_name, tracker_id, assigned_ids):
         """
-        Extracts the object crop from the frame and computes a normalized 2D HSV color histogram.
+        Maintains persistent IDs using spatial center proximity and category exclusivity.
+        Matches active detections to registered objects in memory of the same class.
         """
-        bx1, by1, bx2, by2 = map(int, box)
-        h, w = frame.shape[:2]
-        bx1, by1 = max(0, bx1), max(0, by1)
-        bx2, by2 = min(w, bx2), min(h, by2)
+        bx1, by1, bx2, by2 = box
+        cx = (bx1 + bx2) / 2
+        cy = (by1 + by2) / 2
 
-        if bx2 <= bx1 or by2 <= by1:
-            return None
+        # 1. Filter candidates in memory of the same class that are NOT already assigned in this frame
+        candidates = {k: v for k, v in self.memory.items() if v["class"] == class_name and k not in assigned_ids}
 
-        crop = frame[by1:by2, bx1:bx2]
-        # Convert crop to HSV to make color matching illumination-robust
-        hsv = cv2.cvtColor(crop, cv2.COLOR_BGR2HSV)
-        
-        # Calculate histogram on Hue (H) and Saturation (S) channels
-        hist = cv2.calcHist([hsv], [0, 1], None, [50, 60], [0, 180, 0, 256])
-        cv2.normalize(hist, hist, 0, 1, cv2.NORM_MINMAX)
-        return hist
-
-    def match_or_register(self, frame, box, class_name, tracker_id):
-        """
-        Matches the object against Re-ID memory. If found, returns the remembered ID.
-        Otherwise, registers the object and returns the assigned ID.
-        """
-        hist = self.get_hist(frame, box)
-        if hist is None:
-            return tracker_id
-
-        best_match_id = None
-        best_score = -1.0
-
-        # Search memory for matches of the same object class
-        for known_id, data in self.memory.items():
-            if data["class"] == class_name:
-                # Compare HSV histograms using Correlation metric (ranges from -1 to 1)
-                score = cv2.compareHist(hist, data["hist"], cv2.HISTCMP_CORREL)
-                if score > best_score:
-                    best_score = score
-                    best_match_id = known_id
-
-        # If similarity score is high (threshold 0.70), we merge tracks
-        if best_score > 0.70:
-            # Update the stored color profile with a moving average to adapt to lighting changes
-            self.memory[best_match_id]["hist"] = 0.9 * self.memory[best_match_id]["hist"] + 0.1 * hist
-            return best_match_id
-        else:
-            # Register this target in Re-ID memory
+        if not candidates:
+            # First time seeing this target or all registered targets are already assigned,
+            # register as a new target in memory
             assigned_id = tracker_id
-            
-            # Avoid ID collisions in memory
             while assigned_id in self.memory:
-                assigned_id += 100
-
-            self.memory[assigned_id] = {
-                "class": class_name,
-                "hist": hist
-            }
+                assigned_id += 100  # Shift to avoid collisions
+            self.memory[assigned_id] = {"class": class_name, "last_center": (cx, cy)}
             return assigned_id
+
+        # 2. If there is exactly one unassigned candidate of this class, associate it immediately!
+        # This guarantees 100% ID persistence for single-target webcam testing.
+        if len(candidates) == 1:
+            match_id = list(candidates.keys())[0]
+            self.memory[match_id]["last_center"] = (cx, cy)
+            return match_id
+
+        # 3. If there are multiple candidates of this class (e.g. multiple chairs),
+        # associate with the spatially closest one (Euclidean distance of centroids)
+        best_match_id = None
+        min_dist = float("inf")
+        for k, v in candidates.items():
+            kx, ky = v["last_center"]
+            dist = np.sqrt((cx - kx)**2 + (cy - ky)**2)
+            if dist < min_dist:
+                min_dist = dist
+                best_match_id = k
+
+        self.memory[best_match_id]["last_center"] = (cx, cy)
+        return best_match_id

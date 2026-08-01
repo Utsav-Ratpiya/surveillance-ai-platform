@@ -106,3 +106,36 @@
 [2026-08-01 13:31:07] [INFO] New object detected - ID: 50, Class: person
 [2026-08-01 13:31:13] [INFO] Application manual exit triggered.
 [2026-08-01 13:31:14] [INFO] Surveillance components shut down successfully.
+[2026-08-01 13:34:29] [INFO] Initializing Surveillance AI Platform...
+[2026-08-01 13:34:29] [INFO] Loaded YOLOv8 model from: C:\Users\Utsav\OneDrive\Desktop\Projects\surveillance-ai-platform\models\yolov8s.pt
+[2026-08-01 13:34:29] [INFO] Database path set to: C:\Users\Utsav\OneDrive\Desktop\Projects\surveillance-ai-platform\database\tracking.db
+[2026-08-01 13:34:29] [INFO] Saving tracked output video to: C:\Users\Utsav\OneDrive\Desktop\Projects\surveillance-ai-platform\outputs\tracked_output.mp4
+[2026-08-01 13:34:30] [INFO] New object detected - ID: 1, Class: person
+[2026-08-01 13:34:31] [INFO] New object detected - ID: 101, Class: person
+[2026-08-01 13:34:35] [INFO] New object detected - ID: 2, Class: remote
+[2026-08-01 13:34:36] [INFO] New object detected - ID: 102, Class: cell phone
+[2026-08-01 13:34:37] [INFO] New object detected - ID: 202, Class: cell phone
+[2026-08-01 13:34:37] [INFO] New object detected - ID: 302, Class: remote
+[2026-08-01 13:34:43] [INFO] New object detected - ID: 14, Class: bottle
+[2026-08-01 13:34:50] [INFO] New object detected - ID: 5, Class: remote
+[2026-08-01 13:34:50] [INFO] New object detected - ID: 105, Class: cell phone
+[2026-08-01 13:34:51] [INFO] New object detected - ID: 205, Class: remote
+[2026-08-01 13:34:54] [INFO] New object detected - ID: 15, Class: cell phone
+[2026-08-01 13:34:56] [INFO] New object detected - ID: 20, Class: remote
+[2026-08-01 13:34:58] [INFO] New object detected - ID: 24, Class: cell phone
+[2026-08-01 13:35:01] [INFO] New object detected - ID: 114, Class: remote
+[2026-08-01 13:35:05] [INFO] New object detected - ID: 402, Class: cell phone
+[2026-08-01 13:35:05] [INFO] New object detected - ID: 502, Class: cell phone
+[2026-08-01 13:35:06] [INFO] New object detected - ID: 602, Class: remote
+[2026-08-01 13:35:07] [INFO] New object detected - ID: 33, Class: chair
+[2026-08-01 13:35:11] [INFO] New object detected - ID: 201, Class: person
+[2026-08-01 13:35:12] [INFO] New object detected - ID: 28, Class: person
+[2026-08-01 13:35:12] [INFO] New object detected - ID: 702, Class: person
+[2026-08-01 13:35:16] [INFO] New object detected - ID: 802, Class: person
+[2026-08-01 13:35:16] [INFO] New object detected - ID: 902, Class: person
+[2026-08-01 13:35:17] [INFO] New object detected - ID: 1002, Class: person
+[2026-08-01 13:35:17] [INFO] New object detected - ID: 1102, Class: person
+[2026-08-01 13:35:17] [INFO] New object detected - ID: 1202, Class: cat
+[2026-08-01 13:35:18] [INFO] New object detected - ID: 1302, Class: person
+[2026-08-01 13:35:23] [INFO] Application manual exit triggered.
+[2026-08-01 13:35:24] [INFO] Surveillance components shut down successfully.

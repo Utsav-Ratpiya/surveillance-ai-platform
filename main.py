@@ -55,7 +55,7 @@ def get_color(obj_id):
 # Tracking event memory to avoid duplicate logs in rapid frames for same ID
 logged_ids = set()
 frame_count = 0
-skip_frames = 2  # 2 = run YOLO tracking on every 3rd frame (triples CPU performance)
+skip_frames = 3  # 3 = run YOLO tracking on every 4th frame (quadruples CPU performance for yolov8m)
 last_annotated_frame = None
 
 while True:
@@ -71,7 +71,7 @@ while True:
 
     # Perform tracking only on non-skipped frames
     if frame_count % (skip_frames + 1) == 0 or last_annotated_frame is None:
-        results = tracker.track(frame, conf=CONFIDENCE_THRESHOLD)
+        results = tracker.track(frame, conf=CONFIDENCE_THRESHOLD, classes=CLASSES_OF_INTEREST)
         
         # We start drawing on a copy of the current resized frame
         annotated_frame = frame.copy()
@@ -83,12 +83,16 @@ while True:
                 ids = results[0].boxes.id.int().cpu().tolist()
                 clss = results[0].boxes.cls.int().cpu().tolist()
 
+                # Keep track of assigned IDs in the current frame to prevent collision
+                assigned_ids = set()
+
                 # Process and draw detections
                 for box, tracker_id, cls_id in zip(boxes, ids, clss):
                     class_name = tracker.model.names[cls_id]
 
-                    # Match or Register with our Appearance-based Re-ID module
-                    persistent_id = reid_handler.match_or_register(frame, box, class_name, tracker_id)
+                    # Match or Register with our custom Re-ID module using assigned_ids filter
+                    persistent_id = reid_handler.match_or_register(frame, box, class_name, tracker_id, assigned_ids)
+                    assigned_ids.add(persistent_id)
 
                     # Update unique object counter
                     counter.update(persistent_id)
