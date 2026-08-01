@@ -12,16 +12,14 @@ The system detects and tracks multiple objects in real time from webcam or video
 
 ## ✨ Current Features
 
-* ✅ Real-time object detection using YOLOv8
-* ✅ Multi-object tracking using ByteTrack
-* ✅ Persistent object ID assignment
-* ✅ Live webcam and video file support
-* ✅ Real-time FPS monitoring
-* ✅ Modular and scalable project architecture
-* ✅ SQLite database logging (object details, timestamps, and classifications)
-* ✅ Cumulative and current frame object counting
-* ✅ Logging event messages to files (`reports/event_log.txt`)
-* ✅ Fully interactive Streamlit dashboard showing real-time metrics and class breakdowns
+* ✅ **Asynchronous Multi-Threaded Tracking**: Decouples webcam rendering from inference logic, running the camera display at up to **100 FPS** in the main thread while processing heavy YOLO calculations in the background.
+* ✅ **Spatially-Indexed Category Re-ID Memory**: Custom matching module that associates targets with their previous persistent IDs using class exclusivity and spatial center distance, preventing ID changes when targets reappear.
+* ✅ **High-Capacity YOLOv8 Medium model**: Defaults to `yolov8m.pt` with a `0.35` confidence threshold to reliably detect background and partially occluded objects.
+* ✅ **Smart Class-Exclusion Filters**: Dynamically filters out problematic classifications (like `remote` and `train`) to prevent cell-phone-to-remote misidentifications.
+* ✅ **Premium HUD Label Renderer**: Custom bounding box drawer with deterministic, ID-based colors and solid label banners.
+* ✅ **SQLite Database Logging**: Records object details, timestamps, and classifications for real-time and historical analysis.
+* ✅ **Logging Event Messages**: Generates format-stamped logging records across stdout and files (`reports/event_log.txt`).
+* ✅ **Interactive Analytics Dashboard**: Streamlit dashboard showing real-time counters, category share pie charts, and frequency timelines.
 
 ---
 
