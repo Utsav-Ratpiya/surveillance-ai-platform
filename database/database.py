@@ -18,7 +18,8 @@ class DatabaseManager:
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             timestamp TEXT,
             object_id INTEGER,
-            object_class TEXT
+            object_class TEXT,
+            is_intrusion INTEGER DEFAULT 0
         )
         """)
 
@@ -28,19 +29,21 @@ class DatabaseManager:
             self,
             timestamp,
             object_id,
-            object_class):
+            object_class,
+            is_intrusion=0):
 
         self.cursor.execute(
             """
             INSERT INTO tracking_logs
-            (timestamp, object_id, object_class)
-            VALUES (?, ?, ?)
+            (timestamp, object_id, object_class, is_intrusion)
+            VALUES (?, ?, ?, ?)
             """,
             (
                 timestamp,
                 object_id,
-                object_class
+                object_class,
+                is_intrusion
             )
         )
 
-        self.conn.commit()
+        self.conn.commit()

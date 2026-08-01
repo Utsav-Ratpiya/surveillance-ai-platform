@@ -22,3 +22,7 @@ outputs/
 # OS
 .DS_Store
 Thumbs.db
+
+# Model weights (Large binaries)
+*.pt
+models/*.pt

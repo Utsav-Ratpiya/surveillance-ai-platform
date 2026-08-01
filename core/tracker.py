@@ -7,14 +7,14 @@ class ObjectTracker:
 
         self.model = YOLO(model_path)
 
-    def track(self, frame):
+    def track(self, frame, conf=0.5):
 
         results = self.model.track(
             frame,
             persist=True,
             tracker="bytetrack.yaml",
             verbose=False,
-            conf=0.5
+            conf=conf
         )
 
         return results

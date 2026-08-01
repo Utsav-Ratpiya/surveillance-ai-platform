@@ -16,24 +16,21 @@ The system detects and tracks multiple objects in real time from webcam or video
 * ✅ Multi-object tracking using ByteTrack
 * ✅ Persistent object ID assignment
 * ✅ Live webcam and video file support
-* ✅ FPS monitoring
+* ✅ Real-time FPS monitoring
 * ✅ Modular and scalable project architecture
-* ✅ SQLite database integration (foundation created)
-* ✅ Streamlit dashboard structure (under development)
+* ✅ SQLite database logging (object details, timestamps, and classifications)
+* ✅ Cumulative and current frame object counting
+* ✅ Logging event messages to files (`reports/event_log.txt`)
+* ✅ Fully interactive Streamlit dashboard showing real-time metrics and class breakdowns
 
 ---
 
 ## 🚧 Planned Features
 
-* Object counting
-* Entry/Exit counting
-* Restricted zone monitoring
-* Event logging
-* SQLite tracking history
-* Analytics dashboard
-* CSV report generation
-* Performance evaluation
-* GPU optimization
+* Multi-camera support
+* GPU acceleration (CUDA) configuration
+* Custom tracking filters for class subsets
+
 
 ---
 
@@ -89,34 +86,44 @@ pip install -r requirements.txt
 
 # ▶️ Run the Project
 
+### 1. Run the Surveillance Tracker
+Run the main loop to process the video stream (by default, it will process the sample video in `videos/sample.mp4`):
 ```bash
 python main.py
 ```
+* Bounding boxes and tracking telemetry will overlay on the screen.
+* Events and tracker details are logged to the SQLite database (`database/tracking.db`) and text file (`reports/event_log.txt`).
+* Tracked video output is saved to `outputs/tracked_output.mp4`.
+* Press **Q** to exit the tracker interface.
 
-Press **Q** to exit the application.
+### 2. Run the Streamlit Dashboard
+Run the dashboard to visualize tracking analytics:
+```bash
+streamlit run dashboard/streamlit_app.py
+```
 
 ---
 
 # 📸 Demo
 
-
 ## Live Detection
+* Telemetry HUD tracks all targets, displaying class names, bounding boxes, unique tracker IDs, and live video FPS.
 
-# 🎬 Demo Video
-
+---
 
 # 📈 Current Development Status
 
-| Module              | Status         |
-| ------------------- | -------------- |
-| Object Detection    | ✅ Completed    |
-| Object Tracking     | ✅ Completed    |
-| FPS Monitoring      | ✅ Completed    |
-| Database Setup      | ✅ Completed    |
-| Dashboard Skeleton  | ✅ Completed    |
-| Object Counter      | 🚧 In Progress |
-| Zone Monitoring     | 🚧 In Progress |
-| Analytics Dashboard | 🚧 In Progress |
+| Module              | Status       |
+| ------------------- | ------------ |
+| Object Detection    | ✅ Completed |
+| Object Tracking     | ✅ Completed |
+| FPS Monitoring      | ✅ Completed |
+| Database Setup      | ✅ Completed |
+| Dashboard Skeleton  | ✅ Completed |
+| Object Counter      | ✅ Completed |
+| Telemetry HUD       | ✅ Completed |
+| Analytics Dashboard | ✅ Completed |
+
 
 ---
 
