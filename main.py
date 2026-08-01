@@ -1,6 +1,7 @@
 # main.py
 import cv2
 import os
+import numpy as np
 from config.config import *
 
 from core.tracker import ObjectTracker
@@ -8,6 +9,7 @@ from core.video_processor import VideoProcessor
 from core.performance import FPSCounter
 from core.counter import ObjectCounter
 from core.logger import TrackingLogger
+from core.reid import AppearanceReID
 from database.database import DatabaseManager
 
 # Get dynamic project root directory from config
@@ -19,6 +21,7 @@ video = VideoProcessor(VIDEO_SOURCE)
 fps_counter = FPSCounter()
 db_manager = DatabaseManager(DATABASE_PATH)
 counter = ObjectCounter()
+reid_handler = AppearanceReID()
 
 # Initialize file logger targeting reports/event_log.txt
 log_file = os.path.join(PROJECT_ROOT, "reports", "event_log.txt")
@@ -41,10 +44,18 @@ fourcc = cv2.VideoWriter_fourcc(*"mp4v")
 out_writer = cv2.VideoWriter(OUTPUT_VIDEO, fourcc, fps_val, (width, height))
 logger.info(f"Saving tracked output video to: {OUTPUT_VIDEO}")
 
+def get_color(obj_id):
+    """
+    Generates a deterministic color based on the object ID to keep box colors consistent.
+    """
+    np.random.seed(obj_id & 0xFFFF)
+    color = tuple(int(x) for x in np.random.randint(40, 230, size=3))
+    return color
+
 # Tracking event memory to avoid duplicate logs in rapid frames for same ID
 logged_ids = set()
 frame_count = 0
-skip_frames = 1  # 1 = run YOLO tracking on every 2nd frame (doubles CPU performance)
+skip_frames = 2  # 2 = run YOLO tracking on every 3rd frame (triples CPU performance)
 last_annotated_frame = None
 
 while True:
@@ -61,39 +72,78 @@ while True:
     # Perform tracking only on non-skipped frames
     if frame_count % (skip_frames + 1) == 0 or last_annotated_frame is None:
         results = tracker.track(frame, conf=CONFIDENCE_THRESHOLD)
-        annotated_frame = None
+        
+        # We start drawing on a copy of the current resized frame
+        annotated_frame = frame.copy()
 
         # Check if we have tracking boxes and IDs
-        if results[0].boxes is not None and results[0].boxes.id is not None:
-            boxes = results[0].boxes.xyxy.cpu().numpy()
-            ids = results[0].boxes.id.int().cpu().tolist()
-            clss = results[0].boxes.cls.int().cpu().tolist()
+        if results[0].boxes is not None:
+            if results[0].boxes.id is not None:
+                boxes = results[0].boxes.xyxy.cpu().numpy()
+                ids = results[0].boxes.id.int().cpu().tolist()
+                clss = results[0].boxes.cls.int().cpu().tolist()
 
-            # Plot default YOLO annotations
-            annotated_frame = results[0].plot()
+                # Process and draw detections
+                for box, tracker_id, cls_id in zip(boxes, ids, clss):
+                    class_name = tracker.model.names[cls_id]
 
-            # Log tracking metrics
-            for box, obj_id, cls_id in zip(boxes, ids, clss):
-                class_name = tracker.model.names[cls_id]
+                    # Match or Register with our Appearance-based Re-ID module
+                    persistent_id = reid_handler.match_or_register(frame, box, class_name, tracker_id)
 
-                # Update unique object counter
-                counter.update(obj_id)
+                    # Update unique object counter
+                    counter.update(persistent_id)
 
-                # Insert raw logging data into database for analytics dashboard
-                db_manager.insert_log(
-                    timestamp=logger.get_timestamp(),
-                    object_id=obj_id,
-                    object_class=class_name,
-                    is_intrusion=0
-                )
+                    # Insert raw logging data into database for analytics dashboard
+                    db_manager.insert_log(
+                        timestamp=logger.get_timestamp(),
+                        object_id=persistent_id,
+                        object_class=class_name,
+                        is_intrusion=0
+                    )
 
-                # File/Console logger updates (log once per ID to prevent log bloat)
-                if obj_id not in logged_ids:
-                    logger.info(f"New object detected - ID: {obj_id}, Class: {class_name}")
-                    logged_ids.add(obj_id)
-        else:
-            # No tracking IDs active; plot regular detections if any, otherwise copy raw frame
-            annotated_frame = results[0].plot() if results[0].boxes is not None else frame.copy()
+                    # File/Console logger updates (log once per ID to prevent log bloat)
+                    if persistent_id not in logged_ids:
+                        logger.info(f"New object detected - ID: {persistent_id}, Class: {class_name}")
+                        logged_ids.add(persistent_id)
+
+                    # Draw Bounding Box
+                    x1, y1, x2, y2 = map(int, box)
+                    color = get_color(persistent_id)
+                    cv2.rectangle(annotated_frame, (x1, y1), (x2, y2), color, 2)
+
+                    # Draw Custom Premium Label Tag
+                    label_text = f"ID {persistent_id}: {class_name}"
+                    (lbl_w, lbl_h), _ = cv2.getTextSize(label_text, cv2.FONT_HERSHEY_SIMPLEX, 0.45, 1)
+                    cv2.rectangle(annotated_frame, (x1, y1 - lbl_h - 10), (x1 + lbl_w + 5, y1), color, -1)
+                    cv2.putText(
+                        annotated_frame,
+                        label_text,
+                        (x1 + 3, y1 - 5),
+                        cv2.FONT_HERSHEY_SIMPLEX,
+                        0.45,
+                        (255, 255, 255),
+                        1,
+                        cv2.LINE_AA
+                    )
+            else:
+                # YOLO detected objects but ByteTrack has not assigned IDs yet
+                # Draw simple grey boxes
+                boxes = results[0].boxes.xyxy.cpu().numpy()
+                clss = results[0].boxes.cls.int().cpu().tolist()
+                for box, cls_id in zip(boxes, clss):
+                    class_name = tracker.model.names[cls_id]
+                    x1, y1, x2, y2 = map(int, box)
+                    cv2.rectangle(annotated_frame, (x1, y1), (x2, y2), (180, 180, 180), 1)
+                    cv2.putText(
+                        annotated_frame,
+                        class_name,
+                        (x1, y1 - 5),
+                        cv2.FONT_HERSHEY_SIMPLEX,
+                        0.4,
+                        (180, 180, 180),
+                        1,
+                        cv2.LINE_AA
+                    )
 
         # Cache the annotated frame for skipped frames
         last_annotated_frame = annotated_frame.copy()

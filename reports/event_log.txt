@@ -81,3 +81,28 @@
 [2026-08-01 13:29:30] [INFO] Loaded YOLOv8 model from: C:\Users\Utsav\OneDrive\Desktop\Projects\surveillance-ai-platform\models\yolov8n.pt
 [2026-08-01 13:29:30] [INFO] Database path set to: C:\Users\Utsav\OneDrive\Desktop\Projects\surveillance-ai-platform\database\tracking.db
 [2026-08-01 13:29:30] [INFO] Saving tracked output video to: C:\Users\Utsav\OneDrive\Desktop\Projects\surveillance-ai-platform\outputs\tracked_output.mp4
+[2026-08-01 13:30:24] [INFO] Initializing Surveillance AI Platform...
+[2026-08-01 13:30:24] [INFO] Loaded YOLOv8 model from: C:\Users\Utsav\OneDrive\Desktop\Projects\surveillance-ai-platform\models\yolov8n.pt
+[2026-08-01 13:30:24] [INFO] Database path set to: C:\Users\Utsav\OneDrive\Desktop\Projects\surveillance-ai-platform\database\tracking.db
+[2026-08-01 13:30:24] [INFO] Saving tracked output video to: C:\Users\Utsav\OneDrive\Desktop\Projects\surveillance-ai-platform\outputs\tracked_output.mp4
+[2026-08-01 13:30:25] [INFO] New object detected - ID: 1, Class: person
+[2026-08-01 13:30:25] [INFO] New object detected - ID: 2, Class: tv
+[2026-08-01 13:30:25] [INFO] New object detected - ID: 3, Class: tv
+[2026-08-01 13:30:29] [INFO] New object detected - ID: 4, Class: couch
+[2026-08-01 13:30:33] [INFO] New object detected - ID: 6, Class: person
+[2026-08-01 13:30:38] [INFO] New object detected - ID: 13, Class: remote
+[2026-08-01 13:30:38] [INFO] New object detected - ID: 14, Class: cell phone
+[2026-08-01 13:30:38] [INFO] New object detected - ID: 15, Class: remote
+[2026-08-01 13:30:39] [INFO] New object detected - ID: 17, Class: cell phone
+[2026-08-01 13:30:42] [INFO] New object detected - ID: 21, Class: cell phone
+[2026-08-01 13:30:43] [INFO] New object detected - ID: 22, Class: tv
+[2026-08-01 13:30:45] [INFO] New object detected - ID: 26, Class: cell phone
+[2026-08-01 13:30:48] [INFO] New object detected - ID: 27, Class: remote
+[2026-08-01 13:30:48] [INFO] New object detected - ID: 28, Class: remote
+[2026-08-01 13:30:50] [INFO] New object detected - ID: 29, Class: cell phone
+[2026-08-01 13:30:51] [INFO] New object detected - ID: 31, Class: cell phone
+[2026-08-01 13:30:54] [INFO] New object detected - ID: 35, Class: tv
+[2026-08-01 13:31:02] [INFO] New object detected - ID: 42, Class: bed
+[2026-08-01 13:31:07] [INFO] New object detected - ID: 50, Class: person
+[2026-08-01 13:31:13] [INFO] Application manual exit triggered.
+[2026-08-01 13:31:14] [INFO] Surveillance components shut down successfully.
