@@ -154,3 +154,15 @@
 [2026-08-01 13:40:15] [INFO] New object detected - ID: 7, Class: bottle
 [2026-08-01 13:40:19] [INFO] Application manual exit triggered.
 [2026-08-01 13:40:19] [INFO] Surveillance components shut down successfully.
+[2026-08-01 13:42:00] [INFO] Initializing Surveillance AI Platform...
+[2026-08-01 13:42:00] [INFO] Loaded YOLOv8 model from: C:\Users\Utsav\OneDrive\Desktop\Projects\surveillance-ai-platform\models\yolov8m.pt
+[2026-08-01 13:42:00] [INFO] Database path set to: C:\Users\Utsav\OneDrive\Desktop\Projects\surveillance-ai-platform\database\tracking.db
+[2026-08-01 13:42:00] [INFO] Saving tracked output video to: C:\Users\Utsav\OneDrive\Desktop\Projects\surveillance-ai-platform\outputs\tracked_output.mp4
+[2026-08-01 13:42:01] [INFO] New object detected - ID: 1, Class: person
+[2026-08-01 13:42:04] [INFO] New object detected - ID: 2, Class: cell phone
+[2026-08-01 13:42:07] [INFO] New object detected - ID: 102, Class: chair
+[2026-08-01 13:42:11] [INFO] New object detected - ID: 8, Class: bottle
+[2026-08-01 13:42:17] [INFO] New object detected - ID: 9, Class: remote
+[2026-08-01 13:42:29] [INFO] New object detected - ID: 17, Class: couch
+[2026-08-01 13:42:42] [INFO] Application manual exit triggered.
+[2026-08-01 13:42:42] [INFO] Surveillance components shut down successfully.

@@ -1,6 +1,8 @@
 # main.py
 import cv2
 import os
+import time
+import threading
 import numpy as np
 from config.config import *
 
@@ -27,7 +29,7 @@ reid_handler = AppearanceReID()
 log_file = os.path.join(PROJECT_ROOT, "reports", "event_log.txt")
 logger = TrackingLogger(log_file_path=log_file)
 
-logger.info("Initializing Surveillance AI Platform...")
+logger.info("Initializing Asynchronous Surveillance AI Platform...")
 logger.info(f"Loaded YOLOv8 model from: {MODEL_PATH}")
 logger.info(f"Database path set to: {DATABASE_PATH}")
 
@@ -52,11 +54,49 @@ def get_color(obj_id):
     color = tuple(int(x) for x in np.random.randint(40, 230, size=3))
     return color
 
+# Global variables for thread synchronization
+frame_to_process = None
+last_results = None
+thread_lock = threading.Lock()
+running = True
+
+def tracking_thread_fn(tracker_obj, conf, classes):
+    """
+    Background worker thread running heavy YOLOv8 tracking inference asynchronously.
+    """
+    global frame_to_process, last_results, running
+    
+    while running:
+        frame_copy = None
+        with thread_lock:
+            if frame_to_process is not None:
+                frame_copy = frame_to_process.copy()
+                frame_to_process = None  # Consume frame
+        
+        if frame_copy is not None:
+            # Run heavy ML tracking in the background
+            results = tracker_obj.track(frame_copy, conf=conf, classes=classes)
+            with thread_lock:
+                last_results = results
+        else:
+            # Small sleep to prevent CPU spinning when idle
+            time.sleep(0.005)
+
+# Start background tracking thread
+tracking_thread = threading.Thread(
+    target=tracking_thread_fn,
+    args=(tracker, CONFIDENCE_THRESHOLD, CLASSES_OF_INTEREST),
+    daemon=True
+)
+tracking_thread.start()
+
 # Tracking event memory to avoid duplicate logs in rapid frames for same ID
 logged_ids = set()
-frame_count = 0
-skip_frames = 3  # 3 = run YOLO tracking on every 4th frame (quadruples CPU performance for yolov8m)
-last_annotated_frame = None
+
+# Bounding box cache for UI rendering
+current_boxes = []
+current_ids = []
+current_clss = []
 
 while True:
     # Read frame
@@ -66,98 +106,94 @@ while True:
         logger.info("Finished processing video stream or source disconnected.")
         break
 
-    # Resize frame to standard 640x480 to significantly boost CPU tracking FPS
+    # Resize frame to standard 640x480 to significantly boost CPU processing
     frame = cv2.resize(frame, (640, 480))
 
-    # Perform tracking only on non-skipped frames
-    if frame_count % (skip_frames + 1) == 0 or last_annotated_frame is None:
-        results = tracker.track(frame, conf=CONFIDENCE_THRESHOLD, classes=CLASSES_OF_INTEREST)
-        
-        # We start drawing on a copy of the current resized frame
-        annotated_frame = frame.copy()
+    # Send the current frame to the background thread for asynchronous tracking
+    with thread_lock:
+        frame_to_process = frame.copy()
 
-        # Check if we have tracking boxes and IDs
-        if results[0].boxes is not None:
-            if results[0].boxes.id is not None:
-                boxes = results[0].boxes.xyxy.cpu().numpy()
-                ids = results[0].boxes.id.int().cpu().tolist()
-                clss = results[0].boxes.cls.int().cpu().tolist()
+    # Retrieve and process tracking updates if the background thread has finished
+    with thread_lock:
+        if last_results is not None:
+            results = last_results
+            last_results = None  # Consume the result
 
-                # Keep track of assigned IDs in the current frame to prevent collision
-                assigned_ids = set()
+            if results[0].boxes is not None:
+                if results[0].boxes.id is not None:
+                    boxes = results[0].boxes.xyxy.cpu().numpy()
+                    ids = results[0].boxes.id.int().cpu().tolist()
+                    clss = results[0].boxes.cls.int().cpu().tolist()
 
-                # Process and draw detections
-                for box, tracker_id, cls_id in zip(boxes, ids, clss):
-                    class_name = tracker.model.names[cls_id]
+                    assigned_ids = set()
+                    temp_boxes = []
+                    temp_ids = []
+                    temp_clss = []
 
-                    # Match or Register with our custom Re-ID module using assigned_ids filter
-                    persistent_id = reid_handler.match_or_register(frame, box, class_name, tracker_id, assigned_ids)
-                    assigned_ids.add(persistent_id)
+                    # Process detections and match with persistent Re-ID memory
+                    for box, tracker_id, cls_id in zip(boxes, ids, clss):
+                        class_name = tracker.model.names[cls_id]
 
-                    # Update unique object counter
-                    counter.update(persistent_id)
+                        # Match or Register with our custom Re-ID module using assigned_ids filter
+                        persistent_id = reid_handler.match_or_register(frame, box, class_name, tracker_id, assigned_ids)
+                        assigned_ids.add(persistent_id)
 
-                    # Insert raw logging data into database for analytics dashboard
-                    db_manager.insert_log(
-                        timestamp=logger.get_timestamp(),
-                        object_id=persistent_id,
-                        object_class=class_name,
-                        is_intrusion=0
-                    )
+                        temp_boxes.append(box)
+                        temp_ids.append(persistent_id)
+                        temp_clss.append(cls_id)
 
-                    # File/Console logger updates (log once per ID to prevent log bloat)
-                    if persistent_id not in logged_ids:
-                        logger.info(f"New object detected - ID: {persistent_id}, Class: {class_name}")
-                        logged_ids.add(persistent_id)
+                        # Update unique object counter
+                        counter.update(persistent_id)
 
-                    # Draw Bounding Box
-                    x1, y1, x2, y2 = map(int, box)
-                    color = get_color(persistent_id)
-                    cv2.rectangle(annotated_frame, (x1, y1), (x2, y2), color, 2)
+                        # Insert raw logging data into database for analytics dashboard
+                        db_manager.insert_log(
+                            timestamp=logger.get_timestamp(),
+                            object_id=persistent_id,
+                            object_class=class_name,
+                            is_intrusion=0
+                        )
 
-                    # Draw Custom Premium Label Tag
-                    label_text = f"ID {persistent_id}: {class_name}"
-                    (lbl_w, lbl_h), _ = cv2.getTextSize(label_text, cv2.FONT_HERSHEY_SIMPLEX, 0.45, 1)
-                    cv2.rectangle(annotated_frame, (x1, y1 - lbl_h - 10), (x1 + lbl_w + 5, y1), color, -1)
-                    cv2.putText(
-                        annotated_frame,
-                        label_text,
-                        (x1 + 3, y1 - 5),
-                        cv2.FONT_HERSHEY_SIMPLEX,
-                        0.45,
-                        (255, 255, 255),
-                        1,
-                        cv2.LINE_AA
-                    )
-            else:
-                # YOLO detected objects but ByteTrack has not assigned IDs yet
-                # Draw simple grey boxes
-                boxes = results[0].boxes.xyxy.cpu().numpy()
-                clss = results[0].boxes.cls.int().cpu().tolist()
-                for box, cls_id in zip(boxes, clss):
-                    class_name = tracker.model.names[cls_id]
-                    x1, y1, x2, y2 = map(int, box)
-                    cv2.rectangle(annotated_frame, (x1, y1), (x2, y2), (180, 180, 180), 1)
-                    cv2.putText(
-                        annotated_frame,
-                        class_name,
-                        (x1, y1 - 5),
-                        cv2.FONT_HERSHEY_SIMPLEX,
-                        0.4,
-                        (180, 180, 180),
-                        1,
-                        cv2.LINE_AA
-                    )
+                        # File/Console logger updates (log once per ID to prevent log bloat)
+                        if persistent_id not in logged_ids:
+                            logger.info(f"New object detected - ID: {persistent_id}, Class: {class_name}")
+                            logged_ids.add(persistent_id)
 
-        # Cache the annotated frame for skipped frames
-        last_annotated_frame = annotated_frame.copy()
-    else:
-        # Use previous frame's annotated cache to bypass heavy inference
-        annotated_frame = last_annotated_frame.copy()
+                    # Update active boxes cache
+                    current_boxes = temp_boxes
+                    current_ids = temp_ids
+                    current_clss = temp_clss
+                else:
+                    # Reset active boxes cache if YOLO found nothing
+                    current_boxes = []
+                    current_ids = []
+                    current_clss = []
 
-    frame_count += 1
+    # Draw active bounding boxes on the current raw frame
+    annotated_frame = frame.copy()
+    for box, persistent_id, cls_id in zip(current_boxes, current_ids, current_clss):
+        class_name = tracker.model.names[cls_id]
+        x1, y1, x2, y2 = map(int, box)
+        color = get_color(persistent_id)
 
-    # Calculate FPS
+        # Draw box border
+        cv2.rectangle(annotated_frame, (x1, y1), (x2, y2), color, 2)
+
+        # Draw custom label tag
+        label_text = f"ID {persistent_id}: {class_name}"
+        (lbl_w, lbl_h), _ = cv2.getTextSize(label_text, cv2.FONT_HERSHEY_SIMPLEX, 0.45, 1)
+        cv2.rectangle(annotated_frame, (x1, y1 - lbl_h - 10), (x1 + lbl_w + 5, y1), color, -1)
+        cv2.putText(
+            annotated_frame,
+            label_text,
+            (x1 + 3, y1 - 5),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.45,
+            (255, 255, 255),
+            1,
+            cv2.LINE_AA
+        )
+
+    # Calculate UI Display FPS
     fps = fps_counter.get_fps()
 
     # Create semi-transparent overlay for telemetry HUD
@@ -202,6 +238,8 @@ while True:
         break
 
 # Cleanup
+running = False
+tracking_thread.join(timeout=1.0)
 video.release()
 out_writer.release()
 cv2.destroyAllWindows()
