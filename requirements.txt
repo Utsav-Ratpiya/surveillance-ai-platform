@@ -6,3 +6,5 @@ matplotlib
 streamlit
 plotly
 sqlite-utils
+psycopg2-binary
+python-dotenv
